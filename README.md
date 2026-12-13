@@ -324,6 +324,29 @@ with exponential backoff plus jitter, honouring `Retry-After` and
 `RateLimit-Reset` headers (delays capped at 5 seconds). Other 4xx
 responses are never retried.
 
+## Sync between your machines
+
+Your own computer is the hub. On the machine that holds the vault, run
+`tymeline serve my-vault --host 0.0.0.0 --port 8765` and register a
+syncer key (`tymeline agents my-vault register syncer --scopes
+read,write`). From any other vault, reconcile with it in Python:
+
+```python
+from tymeline_sdk import sync_vault
+
+result = sync_vault("other-vault", "http://<hub-address>:8765",
+                    api_key="<syncer key>")
+```
+
+Sync is manifest-diff over `Projects/` and `Global_Memory/` only —
+identity, audit log and config stay per-replica. When the hub is off,
+the local vault is the queue: work continues offline, sync reports
+`queued`, and the next successful sync reconciles everything.
+Divergent versions are preserved as conflict copies; nothing is
+deleted except explicit erase tombstones. Re-syncing with no changes
+copies nothing.
+
+
 ## Async
 
 `AsyncTymelineClient` mirrors the sync client, including spool, retry

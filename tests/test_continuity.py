@@ -335,11 +335,26 @@ def _continuity_handler(heartbeat_status=200):
     return handler, calls
 
 
+def _wait_until(predicate, timeout=5.0):
+    """Poll until predicate() is true or the deadline passes.
+
+    Heartbeat timing on loaded CI runners (macOS especially) is not
+    wall-clock reliable, so tests must wait for the condition rather
+    than sleep a fixed duration and hope enough beats landed.
+    """
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.01)
+    return predicate()
+
+
 def test_heartbeat_thread_counts_and_records_failures(tmp_path):
     handler, calls = _continuity_handler()
     client = _mock_client(handler, tmp_path)
     with client.session("demo", heartbeat_interval=0.05) as session:
-        time.sleep(0.24)
+        assert _wait_until(lambda: session.heartbeat_count >= 2)
     assert session.heartbeat_count >= 2
     assert session.heartbeat_errors == []
     assert session.handover_result["handover_id"] == "TYM-HMOCK"
@@ -348,7 +363,7 @@ def test_heartbeat_thread_counts_and_records_failures(tmp_path):
     handler, _ = _continuity_handler(heartbeat_status=500)
     client = _mock_client(handler, tmp_path, max_retries=0)
     with client.session("demo", heartbeat_interval=0.05) as session:
-        time.sleep(0.24)
+        assert _wait_until(lambda: len(session.heartbeat_errors) >= 2)
     # Failures are recorded, never raised; the handover still lands.
     assert session.heartbeat_count == 0
     assert len(session.heartbeat_errors) >= 2
@@ -368,7 +383,10 @@ def test_async_session_continuity_parity(tmp_path):
         async with client.session("demo", heartbeat_interval=0.05) as session:
             await session.action_completed("Async work", SECTIONS,
                                            outstanding="Async follow-up")
-            await asyncio.sleep(0.16)
+            deadline = time.monotonic() + 5.0
+            while (session.heartbeat_count < 1
+                   and time.monotonic() < deadline):
+                await asyncio.sleep(0.01)
         assert session.server_issued is True
         assert session.heartbeat_count >= 1
         assert session.handover_result["handover_id"] == "TYM-HMOCK"

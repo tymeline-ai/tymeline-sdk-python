@@ -37,6 +37,7 @@ from .openrouter_auth import (DEFAULT_KEY_LABEL, OPENROUTER_AUTH_URL,
 from .transport import (ATTRIBUTION_REFERER, ATTRIBUTION_TITLE,
                         DEFAULT_MODEL, OPENROUTER_BASE_URL, ChatOptions,
                         ChatResult, ChatTransport, OpenRouterTransport)
+from .sync import VaultSync, sync_vault
 from .webhooks import (WEBHOOK_EVENT_TYPES, AsyncWebhooksMixin,
                        WebhookDelivery, WebhookEvent, WebhookSubscription,
                        WebhooksMixin, parse_webhook_event,
@@ -127,4 +128,6 @@ __all__ = [
     "DEFAULT_MODEL",
     "ATTRIBUTION_REFERER",
     "ATTRIBUTION_TITLE",
+    "VaultSync",
+    "sync_vault",
 ]
