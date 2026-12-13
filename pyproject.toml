@@ -1,0 +1,41 @@
+[build-system]
+# setuptools>=77 for PEP 639 SPDX licence expressions and licence-files.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tymeline-sdk"
+version = "0.7.1"
+description = "Python SDK for Tymeline: portable Markdown-native persistent memory for AI agents, with a durable offline spool"
+readme = "README.md"
+requires-python = ">=3.10"
+# Apache-2.0 for the SDKs.
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Mr Palmer" }]
+keywords = ["ai", "agents", "memory", "mcp", "markdown", "llm", "sdk", "persistent-memory"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = ["httpx>=0.27"]
+
+[project.urls]
+Homepage = "https://github.com/tymeline-ai/tymeline-sdk-python"
+Repository = "https://github.com/tymeline-ai/tymeline-sdk-python"
+Issues = "https://github.com/tymeline-ai/tymeline-sdk-python/issues"
+
+[project.optional-dependencies]
+crypto = ["cryptography>=42"]
+keychain = ["keyring>=24"]
+test = ["pytest>=7", "cryptography>=42", "pyyaml>=6"]
+
+[tool.setuptools]
+packages = ["tymeline_sdk"]
